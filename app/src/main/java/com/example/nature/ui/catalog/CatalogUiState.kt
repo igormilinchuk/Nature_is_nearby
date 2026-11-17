@@ -28,5 +28,6 @@ data class CatalogUiState(
     val searchArea: SearchArea = SearchArea.Default,
     val isLocating: Boolean = false,
     val locationMessage: LocationMessage? = null,
+    val favoriteIds: Set<Long> = emptySet(),
     val showScientificNames: Boolean = SettingsRepository.DEFAULT_SHOW_SCIENTIFIC_NAMES
 )

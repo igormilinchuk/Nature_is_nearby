@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.nature.data.FavoritesRepository
 import com.example.nature.data.LocationProvider
 import com.example.nature.data.ObservationRepository
 import com.example.nature.data.SearchArea
@@ -29,14 +30,16 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
     private val settingsRepository = SettingsRepository(application.settingsDataStore)
     private val observationRepository = ObservationRepository()
     private val locationProvider = LocationProvider(application)
+    private val favoritesRepository = FavoritesRepository(application.settingsDataStore)
 
     private val _uiState = MutableStateFlow(CatalogUiState())
 
     val uiState: StateFlow<CatalogUiState> = combine(
         _uiState,
-        settingsRepository.showScientificNames
-    ) { state, showScientificNames ->
-        state.copy(showScientificNames = showScientificNames)
+        settingsRepository.showScientificNames,
+        favoritesRepository.favoriteIds
+    ) { state, showScientificNames, favoriteIds ->
+        state.copy(showScientificNames = showScientificNames, favoriteIds = favoriteIds)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -75,6 +78,12 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
 
     fun onClearSearch() {
         onSearchQueryChange("")
+    }
+
+    fun onToggleFavorite(id: Long) {
+        viewModelScope.launch {
+            favoritesRepository.toggleFavorite(id)
+        }
     }
 
     fun onRefresh() {

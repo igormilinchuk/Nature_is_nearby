@@ -61,6 +61,24 @@ class ObservationRepository(
             null
         }
 
+    suspend fun getObservationsByIds(ids: Collection<Long>): List<Observation> {
+        if (ids.isEmpty()) return emptyList()
+        val loaded = coroutineScope {
+            ids.chunked(IDS_PER_REQUEST).map { chunk ->
+                async {
+                    requestLimiter.withPermit {
+                        api.getObservationsByIds(
+                            ids = chunk.joinToString(","),
+                            perPage = chunk.size
+                        )
+                    }.results.map { it.toDomain() }
+                }
+            }.awaitAll().flatten()
+        }
+        val byId = loaded.associateBy { it.id }
+        return ids.mapNotNull { byId[it] }
+    }
+
     suspend fun getObservation(id: Long): Observation? =
         try {
             requestLimiter.withPermit { api.getObservation(id) }.results.firstOrNull()?.toDomain()
@@ -70,6 +88,7 @@ class ObservationRepository(
 
     companion object {
         const val MAX_PARALLEL_REQUESTS = 3
+        private const val IDS_PER_REQUEST = 30
         private const val SEARCH_ON_NAMES = "names"
         private val requestLimiter = Semaphore(MAX_PARALLEL_REQUESTS)
     }

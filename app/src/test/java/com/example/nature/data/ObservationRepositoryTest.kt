@@ -31,6 +31,11 @@ class ObservationRepositoryTest {
             )
         )
 
+        override suspend fun getObservationsByIds(ids: String, perPage: Int, locale: String) =
+            ObservationsResponseDto(
+                results = ids.split(",").map { ObservationDto(id = it.toLong()) }
+            )
+
         override suspend fun getObservation(id: Long, locale: String) =
             ObservationsResponseDto(results = listOf(ObservationDto(id = id)))
     }

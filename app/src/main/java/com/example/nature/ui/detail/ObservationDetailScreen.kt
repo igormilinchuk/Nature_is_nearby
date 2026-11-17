@@ -66,6 +66,7 @@ fun ObservationDetailRoute(
         uiState = uiState,
         onBackClick = onBackClick,
         onRetry = viewModel::onRetryClicked,
+        onFavoriteClick = viewModel::onToggleFavorite,
         modifier = modifier
     )
 }
@@ -76,6 +77,7 @@ fun ObservationDetailScreen(
     uiState: ObservationDetailUiState,
     onBackClick: () -> Unit,
     onRetry: () -> Unit,
+    onFavoriteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val observation = uiState.observation
@@ -100,10 +102,25 @@ fun ObservationDetailScreen(
                         )
                     }
                 },
+                actions = {
+                    if (observation != null) {
+                        IconButton(onClick = onFavoriteClick) {
+                            Icon(
+                                painter = painterResource(
+                                    if (uiState.isFavorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border
+                                ),
+                                contentDescription = stringResource(
+                                    if (uiState.isFavorite) R.string.favorite_remove else R.string.favorite_add
+                                )
+                            )
+                        }
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             )
         }
@@ -337,7 +354,8 @@ private fun ObservationDetailScreenPreview() {
                 observation = previewObservation
             ),
             onBackClick = {},
-            onRetry = {}
+            onRetry = {},
+            onFavoriteClick = {}
         )
     }
 }
@@ -349,7 +367,8 @@ private fun ObservationDetailNotFoundPreview() {
         ObservationDetailScreen(
             uiState = ObservationDetailUiState(observationId = 42, isLoading = false),
             onBackClick = {},
-            onRetry = {}
+            onRetry = {},
+            onFavoriteClick = {}
         )
     }
 }

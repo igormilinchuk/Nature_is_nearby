@@ -68,4 +68,13 @@
     <string name="search_clear">Очистити пошук</string>
     <string name="search_empty_title">За запитом «%1$s» нічого не знайдено</string>
     <string name="search_empty_message">Спробуйте іншу назву, латинську назву виду або оберіть групу «Усі».</string>
+    <string name="tab_catalog">Каталог</string>
+    <string name="tab_favorites">Добірка</string>
+    <string name="favorites_title">Моя добірка</string>
+    <string name="favorites_header">Збережені спостереження</string>
+    <string name="favorite_add">Додати до добірки</string>
+    <string name="favorite_remove">Прибрати з добірки</string>
+    <string name="favorites_empty_title">Добірка поки порожня</string>
+    <string name="favorites_empty_message">Позначайте спостереження сердечком у каталозі або на екрані деталей, і вони з\'являться тут. Добірка зберігається і після перезапуску застосунку.</string>
+    <string name="favorites_browse_catalog">Перейти до каталогу</string>
 </resources>

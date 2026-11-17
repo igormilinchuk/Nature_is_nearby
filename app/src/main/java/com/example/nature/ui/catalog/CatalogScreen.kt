@@ -63,6 +63,7 @@ import com.example.nature.ui.theme.NatureTheme
 fun CatalogRoute(
     onItemClick: (Long) -> Unit,
     onSettingsClick: () -> Unit,
+    onFavoritesClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CatalogViewModel = viewModel()
 ) {
@@ -86,7 +87,9 @@ fun CatalogRoute(
         onRetry = viewModel::onRetryClicked,
         onRefresh = viewModel::onRefresh,
         onItemClick = onItemClick,
+        onFavoriteClick = viewModel::onToggleFavorite,
         onSettingsClick = onSettingsClick,
+        onFavoritesClick = onFavoritesClick,
         modifier = modifier
     )
 }
@@ -105,7 +108,9 @@ fun CatalogScreen(
     onRetry: () -> Unit,
     onRefresh: () -> Unit,
     onItemClick: (Long) -> Unit,
+    onFavoriteClick: (Long) -> Unit,
     onSettingsClick: () -> Unit,
+    onFavoritesClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val count = (uiState.content as? CatalogContent.Success)?.observations?.size ?: 0
@@ -146,6 +151,12 @@ fun CatalogScreen(
                                 contentDescription = stringResource(R.string.action_search_near_me)
                             )
                         }
+                    }
+                    IconButton(onClick = onFavoritesClick) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_favorite_border),
+                            contentDescription = stringResource(R.string.favorites_title)
+                        )
                     }
                     IconButton(onClick = onSettingsClick) {
                         Icon(
@@ -220,7 +231,10 @@ fun CatalogScreen(
                     is CatalogContent.Success -> ObservationList(
                         observations = content.observations,
                         showScientificNames = uiState.showScientificNames,
+                        favoriteIds = uiState.favoriteIds,
+                        header = stringResource(R.string.catalog_header),
                         onItemClick = onItemClick,
+                        onFavoriteClick = onFavoriteClick,
                         listState = listState,
                         modifier = Modifier.fillMaxSize()
                     )
@@ -234,7 +248,10 @@ fun CatalogScreen(
 fun ObservationList(
     observations: List<Observation>,
     showScientificNames: Boolean,
+    favoriteIds: Set<Long>,
+    header: String,
     onItemClick: (Long) -> Unit,
+    onFavoriteClick: (Long) -> Unit,
     listState: LazyListState,
     modifier: Modifier = Modifier
 ) {
@@ -246,7 +263,7 @@ fun ObservationList(
     ) {
         item(key = "header", contentType = "header") {
             Text(
-                text = stringResource(R.string.catalog_header),
+                text = header,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -259,6 +276,8 @@ fun ObservationList(
             ObservationCard(
                 observation = observation,
                 showScientificNames = showScientificNames,
+                isFavorite = observation.id in favoriteIds,
+                onFavoriteClick = { onFavoriteClick(observation.id) },
                 onClick = { onItemClick(observation.id) }
             )
         }
@@ -436,7 +455,9 @@ private fun CatalogScreenPreview() {
             onRetry = {},
             onRefresh = {},
             onItemClick = {},
-            onSettingsClick = {}
+            onFavoriteClick = {},
+            onSettingsClick = {},
+            onFavoritesClick = {}
         )
     }
 }

@@ -10,10 +10,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +43,8 @@ import com.example.nature.ui.theme.NatureTheme
 fun ObservationCard(
     observation: Observation,
     showScientificNames: Boolean,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -53,7 +59,7 @@ fun ObservationCard(
         val title = if (showScientificNames) scientificName ?: commonName else commonName
         val subtitle = if (showScientificNames) commonName.takeIf { scientificName != null } else scientificName
         Column {
-            ObservationImage(observation)
+            ObservationImage(observation, isFavorite, onFavoriteClick)
             Column(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
@@ -100,7 +106,11 @@ fun ObservationCard(
 }
 
 @Composable
-private fun ObservationImage(observation: Observation) {
+private fun ObservationImage(
+    observation: Observation,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit
+) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -135,6 +145,38 @@ private fun ObservationImage(observation: Observation) {
                 .align(Alignment.BottomEnd)
                 .padding(12.dp)
         )
+        FavoriteButton(
+            isFavorite = isFavorite,
+            onClick = onFavoriteClick,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(4.dp)
+        )
+    }
+}
+
+@Composable
+fun FavoriteButton(
+    isFavorite: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    IconButton(onClick = onClick, modifier = modifier) {
+        Surface(
+            shape = CircleShape,
+            color = Color.Black.copy(alpha = 0.45f),
+            contentColor = if (isFavorite) Color(0xFFFF5A5F) else Color.White
+        ) {
+            Icon(
+                painter = painterResource(
+                    if (isFavorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border
+                ),
+                contentDescription = stringResource(
+                    if (isFavorite) R.string.favorite_remove else R.string.favorite_add
+                ),
+                modifier = Modifier.padding(6.dp)
+            )
+        }
     }
 }
 
@@ -212,6 +254,8 @@ private fun ObservationCardPreview() {
         ObservationCard(
             observation = previewObservation,
             showScientificNames = false,
+            isFavorite = true,
+            onFavoriteClick = {},
             onClick = {},
             modifier = Modifier.padding(16.dp)
         )

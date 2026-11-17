@@ -20,6 +20,13 @@ interface INaturalistApi {
         @Query("locale") locale: String = "uk"
     ): ObservationsResponseDto
 
+    @GET("v1/observations/{ids}")
+    suspend fun getObservationsByIds(
+        @Path("ids") ids: String,
+        @Query("per_page") perPage: Int,
+        @Query("locale") locale: String = "uk"
+    ): ObservationsResponseDto
+
     @GET("v1/observations/{id}")
     suspend fun getObservation(
         @Path("id") id: Long,
