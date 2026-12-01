@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import com.example.nature.ui.common.formatCount
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,10 +39,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -168,78 +165,106 @@ fun CatalogScreen(
             )
         }
     ) { innerPadding ->
-        Column(
+        val spacing = MaterialTheme.spacing
+        // Пошук, групи й рядок з радіусом — перші елементи того самого LazyColumn, що й картки:
+        // вони прокручуються разом зі списком і не з'їдають екран в альбомній орієнтації.
+        PullToRefreshBox(
+            isRefreshing = uiState.isRefreshing,
+            onRefresh = onRefresh,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            SearchField(
-                query = searchQuery,
-                onQueryChange = onSearchQueryChange,
-                onSearch = onSearchSubmit,
-                onClear = onClearSearch
-            )
-            TaxonFilterRow(
-                options = uiState.filters,
-                selected = uiState.selectedFilter,
-                counts = if (searchQuery.isBlank()) uiState.counts else emptyMap(),
-                onSelect = onFilterSelected
-            )
-            SearchAreaInfo(
-                isUserLocation = uiState.searchArea.isUserLocation,
-                message = uiState.locationMessage,
-                isLocating = uiState.isLocating,
-                onLocationClick = onLocationClick
-            )
-
-            PullToRefreshBox(
-                isRefreshing = uiState.isRefreshing,
-                onRefresh = onRefresh,
+            LazyColumn(
+                state = listState,
+                contentPadding = PaddingValues(bottom = spacing.large),
                 modifier = Modifier.fillMaxSize()
             ) {
-                val stateModifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                item(key = "search", contentType = "search") {
+                    SearchField(
+                        query = searchQuery,
+                        onQueryChange = onSearchQueryChange,
+                        onSearch = onSearchSubmit,
+                        onClear = onClearSearch
+                    )
+                }
+                item(key = "filters", contentType = "filters") {
+                    TaxonFilterRow(
+                        options = uiState.filters,
+                        selected = uiState.selectedFilter,
+                        counts = if (searchQuery.isBlank()) uiState.counts else emptyMap(),
+                        onSelect = onFilterSelected
+                    )
+                }
+                item(key = "area", contentType = "area") {
+                    SearchAreaInfo(
+                        isUserLocation = uiState.searchArea.isUserLocation,
+                        message = uiState.locationMessage,
+                        isLocating = uiState.isLocating,
+                        onLocationClick = onLocationClick
+                    )
+                }
+                val stateModifier = Modifier.fillMaxWidth()
                 when (val content = uiState.content) {
-                    CatalogContent.Loading -> Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
+                    CatalogContent.Loading -> item(key = "loading", contentType = "state") {
+                        Box(
+                            modifier = Modifier
+                                .fillParentMaxWidth()
+                                .padding(vertical = spacing.huge * 2),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
                     }
-                    is CatalogContent.Error -> ErrorContent(
-                        error = content.error,
-                        onRetry = onRetry,
-                        modifier = stateModifier
-                    )
-                    CatalogContent.Empty -> StatusMessage(
-                        icon = R.drawable.ic_eco,
-                        title = stringResource(R.string.empty_title),
-                        message = stringResource(
-                            R.string.empty_message,
-                            stringResource(uiState.selectedFilter.label)
-                        ),
-                        actionLabel = stringResource(R.string.empty_show_all),
-                        onAction = onShowAll,
-                        modifier = stateModifier
-                    )
-                    is CatalogContent.NoSearchResults -> StatusMessage(
-                        icon = R.drawable.ic_search_off,
-                        title = stringResource(R.string.search_empty_title, content.query),
-                        message = stringResource(R.string.search_empty_message),
-                        actionLabel = stringResource(R.string.search_clear),
-                        onAction = onClearSearch,
-                        modifier = stateModifier
-                    )
-                    is CatalogContent.Success -> ObservationList(
-                        observations = content.observations,
-                        showScientificNames = uiState.showScientificNames,
-                        favoriteIds = uiState.favoriteIds,
-                        onItemClick = onItemClick,
-                        onFavoriteClick = onFavoriteClick,
-                        listState = listState,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    is CatalogContent.Error -> item(key = "error", contentType = "state") {
+                        ErrorContent(
+                            error = content.error,
+                            onRetry = onRetry,
+                            modifier = stateModifier
+                        )
+                    }
+                    CatalogContent.Empty -> item(key = "empty", contentType = "state") {
+                        StatusMessage(
+                            icon = R.drawable.ic_eco,
+                            title = stringResource(R.string.empty_title),
+                            message = stringResource(
+                                R.string.empty_message,
+                                stringResource(uiState.selectedFilter.label)
+                            ),
+                            actionLabel = stringResource(R.string.empty_show_all),
+                            onAction = onShowAll,
+                            modifier = stateModifier
+                        )
+                    }
+                    is CatalogContent.NoSearchResults -> item(key = "no-results", contentType = "state") {
+                        StatusMessage(
+                            icon = R.drawable.ic_search_off,
+                            title = stringResource(R.string.search_empty_title, content.query),
+                            message = stringResource(R.string.search_empty_message),
+                            actionLabel = stringResource(R.string.search_clear),
+                            onAction = onClearSearch,
+                            modifier = stateModifier
+                        )
+                    }
+                    is CatalogContent.Success -> items(
+                        items = content.observations,
+                        key = { observation -> observation.id },
+                        contentType = { "observation" }
+                    ) { observation ->
+                        ObservationCard(
+                            observation = observation,
+                            showScientificNames = uiState.showScientificNames,
+                            isFavorite = observation.id in uiState.favoriteIds,
+                            onFavoriteClick = { onFavoriteClick(observation.id) },
+                            onClick = { onItemClick(observation.id) },
+                            modifier = Modifier.padding(
+                                start = spacing.large,
+                                end = spacing.large,
+                                top = spacing.extraSmall,
+                                bottom = spacing.medium
+                            )
+                        )
+                    }
                 }
             }
         }

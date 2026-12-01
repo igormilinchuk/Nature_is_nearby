@@ -59,8 +59,8 @@ object NatureDestinations {
 
 enum class TopLevelDestination(
     val route: String,
-    @StringRes val label: Int,
-    @DrawableRes val icon: Int
+    @param:StringRes val label: Int,
+    @param:DrawableRes val icon: Int
 ) {
     CATALOG(NatureDestinations.CATALOG, R.string.tab_catalog, R.drawable.ic_list),
     FAVORITES(NatureDestinations.FAVORITES, R.string.tab_favorites, R.drawable.ic_favorite_border)

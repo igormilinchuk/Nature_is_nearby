@@ -103,6 +103,8 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
 
     fun onRetryClicked() {
         loadObservations()
+        // Якщо застосунок стартував без мережі, лічильники груп теж не завантажились.
+        if (_uiState.value.counts.isEmpty()) loadCounts()
     }
 
     fun onLocationPermissionResult(granted: Boolean) {

@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -166,7 +167,8 @@ private fun ObservationDetailContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(240.dp)
+                // В альбомній орієнтації фото не більше ~45 % висоти екрана, щоб під ним було видно назву.
+                .height(minOf(240.dp, LocalConfiguration.current.screenHeightDp.dp * 0.45f))
                 .clip(MaterialTheme.shapes.large)
                 .border(spacing.border, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
         ) {

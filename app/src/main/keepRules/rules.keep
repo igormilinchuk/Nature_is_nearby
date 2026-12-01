@@ -1,12 +1,9 @@
-# Add project specific R8 rules here.
-# AGP will combine all keep rule files in src/main/keepRules to pass to R8
+# Правила R8 для release-збірки «Природа поруч».
 #
-# For more details, see
-#   https://d.android.com/r/tools/r8/keep-rules
+# Retrofit, OkHttp, kotlinx.serialization, Coil і AndroidX постачають власні правила
+# у своїх AAR, тож додаткові keep-правила для них не потрібні.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Зберігаємо номери рядків, щоб стектрейс із release можна було прочитати
+# разом із файлом відповідності імен (build/outputs/mapping/release/mapping.txt).
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile

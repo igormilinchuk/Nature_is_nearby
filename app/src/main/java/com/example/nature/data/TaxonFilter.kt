@@ -3,7 +3,7 @@ package com.example.nature.data
 import androidx.annotation.StringRes
 import com.example.nature.R
 
-enum class TaxonFilter(val iconicTaxonName: String?, @StringRes val label: Int) {
+enum class TaxonFilter(val iconicTaxonName: String?, @param:StringRes val label: Int) {
     ALL(null, R.string.filter_all),
     MAMMALIA("Mammalia", R.string.taxon_mammalia),
     AVES("Aves", R.string.taxon_aves),

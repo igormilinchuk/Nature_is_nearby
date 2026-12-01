@@ -21,3 +21,7 @@ captures/
 google-services.json
 *.log
 .DS_Store
+# Зібрані release-файли (APK, AAB, mapping.txt) — зберігаються локально, не в git
+dist/
+# Тимчасові файли від Claude
+Claude outputs/
