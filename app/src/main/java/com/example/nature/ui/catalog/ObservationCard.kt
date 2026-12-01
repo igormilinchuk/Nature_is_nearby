@@ -1,43 +1,43 @@
 package com.example.nature.ui.catalog
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.nature.R
 import com.example.nature.data.Observation
 import com.example.nature.data.commonName
 import com.example.nature.data.scientificName
 import com.example.nature.ui.common.ObservationPhoto
+import com.example.nature.ui.common.TagBadge
+import com.example.nature.ui.common.shortPlace
 import com.example.nature.ui.previewObservation
 import com.example.nature.ui.theme.NatureTheme
+import com.example.nature.ui.theme.ThemePreviews
+import com.example.nature.ui.theme.extraColors
+import com.example.nature.ui.theme.spacing
 
 @Composable
 fun ObservationCard(
@@ -48,11 +48,16 @@ fun ObservationCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val spacing = MaterialTheme.spacing
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        border = BorderStroke(spacing.border, MaterialTheme.colorScheme.outlineVariant)
     ) {
         val commonName = observation.commonName ?: stringResource(R.string.unknown_species)
         val scientificName = observation.scientificName
@@ -61,12 +66,14 @@ fun ObservationCard(
         Column {
             ObservationImage(observation, isFavorite, onFavoriteClick)
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                modifier = Modifier.padding(
+                    horizontal = spacing.large,
+                    vertical = spacing.medium
+                )
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleMedium,
                     fontStyle = if (showScientificNames && scientificName != null) FontStyle.Italic else FontStyle.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -74,30 +81,30 @@ fun ObservationCard(
                 if (subtitle != null) {
                     Text(
                         text = subtitle,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         fontStyle = if (showScientificNames) FontStyle.Normal else FontStyle.Italic,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                InfoItem(
-                    label = R.string.label_place,
-                    value = observation.placeGuess ?: stringResource(R.string.value_unknown)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = spacing.small),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.large),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    InfoItem(
-                        label = R.string.label_date,
-                        value = observation.observedOn ?: stringResource(R.string.value_unknown),
-                        modifier = Modifier.weight(1f)
+                    MetaItem(
+                        icon = R.drawable.ic_place,
+                        text = shortPlace(observation.placeGuess) ?: stringResource(R.string.value_unknown),
+                        contentDescription = stringResource(R.string.label_place),
+                        modifier = Modifier.weight(1f, fill = false)
                     )
-                    InfoItem(
-                        label = R.string.label_location,
-                        value = formatLocation(observation.location) ?: stringResource(R.string.value_unknown),
-                        modifier = Modifier.weight(1f)
+                    MetaItem(
+                        icon = R.drawable.ic_calendar,
+                        text = observation.observedOn ?: stringResource(R.string.value_unknown),
+                        contentDescription = stringResource(R.string.label_date)
                     )
                 }
             }
@@ -111,61 +118,95 @@ private fun ObservationImage(
     isFavorite: Boolean,
     onFavoriteClick: () -> Unit
 ) {
+    val spacing = MaterialTheme.spacing
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(190.dp)
+            .height(170.dp)
     ) {
         ObservationPhoto(
             url = observation.photoUrl,
             contentDescription = observation.commonName,
             modifier = Modifier.fillMaxSize()
         )
-        Badge(
-            text = stringResource(iconicTaxonLabel(observation.taxon?.iconicTaxonName)),
-            containerColor = Color.Black.copy(alpha = 0.55f),
-            contentColor = Color.White,
+        TaxonBadge(
+            iconicTaxonName = observation.taxon?.iconicTaxonName,
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(12.dp)
+                .padding(spacing.medium)
         )
-        Badge(
-            text = stringResource(qualityLabel(observation.qualityGrade)),
-            containerColor = if (observation.qualityGrade == "research") {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                MaterialTheme.colorScheme.tertiaryContainer
-            },
-            contentColor = if (observation.qualityGrade == "research") {
-                MaterialTheme.colorScheme.onPrimaryContainer
-            } else {
-                MaterialTheme.colorScheme.onTertiaryContainer
-            },
+        QualityBadge(
+            qualityGrade = observation.qualityGrade,
             modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(12.dp)
+                .align(Alignment.BottomStart)
+                .padding(spacing.medium)
         )
         FavoriteButton(
             isFavorite = isFavorite,
             onClick = onFavoriteClick,
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(4.dp)
+                .padding(spacing.small)
         )
     }
 }
 
+/** Бейдж групи поверх фото: суцільна «плашка» кольору фону, читається на будь-якому знімку. */
+@Composable
+internal fun TaxonBadge(
+    iconicTaxonName: String?,
+    modifier: Modifier = Modifier
+) {
+    TagBadge(
+        text = stringResource(iconicTaxonLabel(iconicTaxonName)),
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier
+    )
+}
+
+/** Бейдж якості на суцільній «плашці»: «Підтверджено» — зелений акцент із галочкою, решта — приглушений. */
+@Composable
+internal fun QualityBadge(
+    qualityGrade: String,
+    modifier: Modifier = Modifier
+) {
+    val isResearch = qualityGrade == "research"
+    TagBadge(
+        text = stringResource(qualityLabel(qualityGrade)),
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = if (isResearch) {
+            MaterialTheme.colorScheme.tertiary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        border = BorderStroke(MaterialTheme.spacing.border, MaterialTheme.colorScheme.outlineVariant),
+        icon = if (isResearch) R.drawable.ic_badge_check else null,
+        modifier = modifier
+    )
+}
+
+/** Квадратна кнопка-сердечко поверх фото. В добірці — заповнене червоне. */
 @Composable
 fun FavoriteButton(
     isFavorite: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    IconButton(onClick = onClick, modifier = modifier) {
-        Surface(
-            shape = CircleShape,
-            color = Color.Black.copy(alpha = 0.45f),
-            contentColor = if (isFavorite) Color(0xFFFF5A5F) else Color.White
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = if (isFavorite) {
+            MaterialTheme.extraColors.favorite
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
+    ) {
+        Box(
+            modifier = Modifier.size(32.dp),
+            contentAlignment = Alignment.Center
         ) {
             Icon(
                 painter = painterResource(
@@ -174,49 +215,35 @@ fun FavoriteButton(
                 contentDescription = stringResource(
                     if (isFavorite) R.string.favorite_remove else R.string.favorite_add
                 ),
-                modifier = Modifier.padding(6.dp)
+                modifier = Modifier.size(16.dp)
             )
         }
     }
 }
 
 @Composable
-internal fun Badge(
+private fun MetaItem(
+    @DrawableRes icon: Int,
     text: String,
-    containerColor: Color,
-    contentColor: Color,
+    contentDescription: String,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    Row(
         modifier = modifier,
-        shape = RoundedCornerShape(50),
-        color = containerColor,
-        contentColor = contentColor
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)
     ) {
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(14.dp)
+        )
         Text(
             text = text,
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-        )
-    }
-}
-
-@Composable
-private fun InfoItem(
-    @StringRes label: Int,
-    value: String,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier = modifier) {
-        Text(
-            text = stringResource(label),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
     }
@@ -247,17 +274,19 @@ internal fun qualityLabel(qualityGrade: String): Int = when (qualityGrade) {
     else -> R.string.quality_casual
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
 private fun ObservationCardPreview() {
     NatureTheme {
-        ObservationCard(
-            observation = previewObservation,
-            showScientificNames = false,
-            isFavorite = true,
-            onFavoriteClick = {},
-            onClick = {},
-            modifier = Modifier.padding(16.dp)
-        )
+        Surface {
+            ObservationCard(
+                observation = previewObservation,
+                showScientificNames = false,
+                isFavorite = true,
+                onFavoriteClick = {},
+                onClick = {},
+                modifier = Modifier.padding(MaterialTheme.spacing.large)
+            )
+        }
     }
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="window_background">#FF09090B</color>
+    <color name="splash_background">#FF09090B</color>
+    <color name="splash_pin">#FFF1F5E4</color>
+    <color name="splash_leaf">#FF2B6B2C</color>
+</resources>

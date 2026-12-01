@@ -1,11 +1,17 @@
 <resources>
     <string name="app_name">Природа поруч</string>
-    <string name="catalog_header">Останні спостереження поблизу</string>
     <plurals name="observations_count">
         <item quantity="one">%d спостереження</item>
         <item quantity="few">%d спостереження</item>
         <item quantity="many">%d спостережень</item>
         <item quantity="other">%d спостереження</item>
+    </plurals>
+    <!-- «30 з 493 717 спостережень»: відмінок залежить від загальної кількості (%2$s) -->
+    <plurals name="observations_shown_of">
+        <item quantity="one">%1$d з %2$s спостереження</item>
+        <item quantity="few">%1$d з %2$s спостережень</item>
+        <item quantity="many">%1$d з %2$s спостережень</item>
+        <item quantity="other">%1$d з %2$s спостереження</item>
     </plurals>
     <string name="label_place">Місце</string>
     <string name="label_date">Дата</string>
@@ -23,16 +29,13 @@
     <string name="empty_message">У групі «%1$s» поблизу поки немає спостережень.</string>
     <string name="empty_show_all">Показати всі</string>
     <string name="quality_research">Підтверджено</string>
-    <string name="quality_needs_id">Потребує визначення</string>
+    <string name="quality_needs_id">Не визначено</string>
     <string name="quality_casual">Випадкове</string>
     <string name="action_back">Назад</string>
     <string name="detail_title">Спостереження</string>
     <string name="detail_section_observation">Спостереження</string>
-    <string name="detail_section_taxon">Вид</string>
     <string name="detail_section_description">Нотатки автора</string>
-    <string name="detail_section_links">Посилання</string>
     <string name="label_species_guess">Визначення автора</string>
-    <string name="label_quality">Якість</string>
     <string name="label_observation_id">ID спостереження</string>
     <string name="label_taxon_group">Група</string>
     <string name="label_rank">Ранг</string>
@@ -58,7 +61,7 @@
     <string name="error_bad_response_message">Сервер повернув дані в неочікуваному форматі. Спробуйте ще раз пізніше.</string>
     <string name="error_unknown_title">Щось пішло не так</string>
     <string name="error_unknown_message">Не вдалося завантажити спостереження. Спробуйте ще раз.</string>
-    <string name="action_search_near_me">Шукати біля мене</string>
+    <string name="action_near_me">Біля мене</string>
     <string name="search_area_default">Спостереження в радіусі %1$d км від Києва</string>
     <string name="search_area_user">Спостереження в радіусі %1$d км від вас</string>
     <string name="location_permission_denied">Доступ до геолокації не надано, тому показуємо спостереження в радіусі %1$d км від Києва</string>
@@ -71,10 +74,17 @@
     <string name="tab_catalog">Каталог</string>
     <string name="tab_favorites">Добірка</string>
     <string name="favorites_title">Моя добірка</string>
-    <string name="favorites_header">Збережені спостереження</string>
     <string name="favorite_add">Додати до добірки</string>
     <string name="favorite_remove">Прибрати з добірки</string>
     <string name="favorites_empty_title">Добірка поки порожня</string>
     <string name="favorites_empty_message">Позначайте спостереження сердечком у каталозі або на екрані деталей, і вони з\'являться тут. Добірка зберігається і після перезапуску застосунку.</string>
     <string name="favorites_browse_catalog">Перейти до каталогу</string>
+    <string name="theme_toggle_to_dark">Увімкнути темну тему</string>
+    <string name="theme_toggle_to_light">Увімкнути світлу тему</string>
+    <string name="settings_section_appearance">Оформлення</string>
+    <string name="settings_theme_title">Тема</string>
+    <string name="settings_theme_summary">«Системна» повторює налаштування телефону. Кнопка в каталозі швидко перемикає світлу й темну.</string>
+    <string name="theme_system">Системна</string>
+    <string name="theme_light">Світла</string>
+    <string name="theme_dark">Темна</string>
 </resources>

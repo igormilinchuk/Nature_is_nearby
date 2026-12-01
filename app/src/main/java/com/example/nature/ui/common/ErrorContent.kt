@@ -1,24 +1,13 @@
 package com.example.nature.ui.common
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.example.nature.R
 import com.example.nature.data.LoadError
 import com.example.nature.ui.theme.NatureTheme
+import com.example.nature.ui.theme.ThemePreviews
 
 @Composable
 fun ErrorContent(
@@ -38,36 +27,38 @@ fun ErrorContent(
         LoadError.BadResponse -> stringResource(R.string.error_bad_response_message)
         LoadError.Unknown -> stringResource(R.string.error_unknown_message)
     }
+    val icon = when (error) {
+        LoadError.NoNetwork -> R.drawable.ic_cloud_off
+        else -> R.drawable.ic_error_outline
+    }
 
-    Column(
-        modifier = modifier.padding(32.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Button(onClick = onRetry) {
-            Text(stringResource(R.string.action_retry))
+    StatusMessage(
+        icon = icon,
+        title = title,
+        message = message,
+        actionLabel = stringResource(R.string.action_retry),
+        onAction = onRetry,
+        isError = true,
+        modifier = modifier
+    )
+}
+
+@ThemePreviews
+@Composable
+private fun ErrorContentNoNetworkPreview() {
+    NatureTheme {
+        Surface {
+            ErrorContent(error = LoadError.NoNetwork, onRetry = {})
         }
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 320)
+@ThemePreviews
 @Composable
-private fun ErrorContentPreview() {
+private fun ErrorContentServerPreview() {
     NatureTheme {
-        ErrorContent(error = LoadError.NoNetwork, onRetry = {})
+        Surface {
+            ErrorContent(error = LoadError.Server(503), onRetry = {})
+        }
     }
 }
